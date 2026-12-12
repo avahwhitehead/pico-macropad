@@ -185,8 +185,8 @@ class RenderController:
         current_frame, frame_delay = renderer.next_frame()
 
         current_frame = [
-            tuple(int(c * brightness) for c in row)
-            for row in current_frame
+            tuple(int(c * brightness) for c in pixel)
+            for pixel in current_frame
         ]
 
         return (current_frame, frame_delay)
