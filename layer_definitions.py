@@ -20,37 +20,37 @@ def define_layers():
 			"neokey1": {
 				"button1": {
 					"type": "keyboard",
-					"text": "Hello, World!",
+					"text": [Keycode.LEFT_CONTROL, Keycode.SHIFT, Keycode.ESCAPE],
 				},
 				"button2": {
 					"type": "keyboard",
-					"text": [Keycode.LEFT_CONTROL, Keycode.SHIFT, Keycode.ESCAPE],
+					"text": [Keycode.LEFT_CONTROL, Keycode.ALT, Keycode.SHIFT, Keycode.E],
 				},
 				"button3": {
 					"type": "keyboard",
-					"text": [Keycode.LEFT_CONTROL, Keycode.ALT, Keycode.T],
+					"text": [Keycode.SHIFT, Keycode.DELETE],
 				},
 				"button4": {
-					"type": "keyboard",
-					"text": [Keycode.LEFT_CONTROL, Keycode.ALT, Keycode.SHIFT, Keycode.T],
+					"type": "media",
+					"command": ConsumerControlCode.VOLUME_INCREMENT,
 				},
 			},
 			"neokey2": {
 				"button1": {
-					"type": "media",
-					"command": ConsumerControlCode.VOLUME_DECREMENT,
+					"type": "keyboard",
+					"text": [Keycode.LEFT_CONTROL, Keycode.ALT, Keycode.T],
 				},
 				"button2": {
-					"type": "media",
-					"command": ConsumerControlCode.VOLUME_INCREMENT,
+					"type": "keyboard",
+					"text": [Keycode.LEFT_CONTROL, Keycode.ALT, Keycode.SHIFT, Keycode.T],
 				},
 				"button3": {
 					"type": "media",
 					"command": ConsumerControlCode.PLAY_PAUSE,
 				},
 				"button4": {
-					"type": "keyboard",
-					"text": "neokey_b_4",
+					"type": "media",
+					"command": ConsumerControlCode.VOLUME_DECREMENT,
 				}
 			},
 		}
