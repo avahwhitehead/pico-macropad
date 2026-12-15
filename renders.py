@@ -1,17 +1,6 @@
 import random
 import time
 
-
-def scale(lst):
-    res = []
-    for row in lst:
-        res.append([])
-        for val in row:
-            res[-1].append(val)
-            res[-1].append(val)
-        res.append(res[-1])
-    return res
-
 class Colours:
     OFF = (0, 0, 0)
     LIT = (53, 132, 228)
@@ -19,8 +8,21 @@ class Colours:
     LIT_PINK = (220, 138, 221)
     LIT_WHITE = (255, 255, 255)
 
+    def scale(brightness):
+        Colours.OFF = (0, 0, 0)
+        Colours.LIT = (53 * brightness, 132 * brightness, 228 * brightness)
+        Colours.LIT_BLUE = (53 * brightness, 132 * brightness, 228 * brightness)
+        Colours.LIT_PINK = (220 * brightness, 138 * brightness, 221 * brightness)
+        Colours.LIT_WHITE = (255 * brightness, 255 * brightness, 255 * brightness)
 
 class Renderer():
+    _dirty = False
+
+    maximum_brightness = 1
+
+    def mark_dirty(self):
+        self._dirty = True
+
     def flatten(self, lst):
         return sum(lst, [])
 
@@ -29,24 +31,42 @@ class Renderer():
 
 
 class Display_Trans(Renderer):
+    flag = None
+
     def __init__(self):
-        self.flag = self.flatten(scale([
-            [Colours.LIT_BLUE] * 8,
-            [Colours.LIT_PINK] * 8,
-            [Colours.LIT_PINK] * 8,
-            [Colours.LIT_WHITE] * 8,
-            [Colours.LIT_WHITE] * 8,
-            [Colours.LIT_PINK] * 8,
-            [Colours.LIT_PINK] * 8,
-            [Colours.LIT_BLUE] * 8,
-        ]))
+        self.maximum_brightness = 0.5
+        pass
+
+    def build_flag(self):
+        self.flag = self.flatten([
+            [Colours.LIT_BLUE] * 16,
+            [Colours.LIT_BLUE] * 16,
+            [Colours.LIT_PINK] * 16,
+            [Colours.LIT_PINK] * 16,
+            [Colours.LIT_PINK] * 16,
+            [Colours.LIT_PINK] * 16,
+            [Colours.LIT_WHITE] * 16,
+            [Colours.LIT_WHITE] * 16,
+            [Colours.LIT_WHITE] * 16,
+            [Colours.LIT_WHITE] * 16,
+            [Colours.LIT_PINK] * 16,
+            [Colours.LIT_PINK] * 16,
+            [Colours.LIT_PINK] * 16,
+            [Colours.LIT_PINK] * 16,
+            [Colours.LIT_BLUE] * 16,
+            [Colours.LIT_BLUE] * 16,
+        ])
 
     def next_frame(self):
-        return [self.flag, 1000]
+        if self.flag is None or self._dirty:
+            self.build_flag()
+            self._dirty = False
+
+        return [self.flag, 10_000]
 
 
 class Display_Smiley(Renderer):
-    open_eyes = [
+    open_eyes_layout = [
         "0000000000000000",
         "0000000000000000",
         "0001100000011000",
@@ -65,7 +85,7 @@ class Display_Smiley(Renderer):
         "0000000000000000",
     ]
 
-    closed_eyes = [
+    closed_eyes_layout = [
         "0000000000000000",
         "0000000000000000",
         "0000000000000000",
@@ -86,14 +106,21 @@ class Display_Smiley(Renderer):
 
     last_state = 'open'
 
-    def __init__(self):
-        open_matrix = [[Colours.LIT if col == "1" else Colours.OFF for col in row] for row in self.open_eyes]
-        closed_matrix = [[Colours.LIT if col == "1" else Colours.OFF for col in row] for row in self.closed_eyes]
+    def build_displays(self):
+        open_matrix = [[Colours.LIT if col == "1" else Colours.OFF for col in row] for row in self.open_eyes_layout]
+        closed_matrix = [[Colours.LIT if col == "1" else Colours.OFF for col in row] for row in self.closed_eyes_layout]
 
         self.open_eyes = self.flatten(open_matrix)
         self.closed_eyes = self.flatten(closed_matrix)
 
+    def __init__(self):
+        self.build_displays()
+
     def next_frame(self):
+        if self._dirty:
+            self.build_displays()
+            self._dirty = False
+
         if self.last_state == 'open':
             self.last_state = 'closed'
             return [self.closed_eyes, 160]
@@ -113,6 +140,15 @@ class Display_Rain(Renderer):
 
     def next_frame(self):
         self.rain_rows = [ [Colours.OFF] * self.num_cols ] + self.rain_rows[:-1]
+
+        if self._dirty:
+            for row in range(len(self.rain_rows)):
+                for col in range(len(self.rain_rows[row])):
+                    if self.rain_rows[row][col] == Colours.OFF:
+                        continue
+                    self.rain_rows[row][col] = Colours.LIT
+            self._dirty = False
+
 
         # Add random drops to the head row
         new_head = self.rain_rows[0]
@@ -169,14 +205,31 @@ class RenderController:
         self.brightness_steps = brightness_steps
         self.brightness_index = 1
 
+        Colours.scale(self.brightness_steps[self.brightness_index])
+
+
     def next_brightness(self):
         self.brightness_index = (self.brightness_index + 1) % len(self.brightness_steps)
+        new_brightness = self.brightness_steps[self.brightness_index]
+
+        renderer = self.renderers[self.renderer_index]
+        if new_brightness > renderer.maximum_brightness:
+            self.brightness_index = 0
+            new_brightness = self.brightness_steps[self.brightness_index]
+
+        Colours.scale(new_brightness)
+
         self.require_redraw = True
+        renderer.mark_dirty()
+
 
     def next_renderer(self):
         self.renderers[self.renderer_index].clear()
         self.renderer_index = (self.renderer_index + 1) % len(self.renderers)
+
         self.require_redraw = True
+        self.renderers[self.renderer_index].mark_dirty()
+
 
     def next_frame(self):
         renderer = self.renderers[self.renderer_index]
@@ -184,12 +237,8 @@ class RenderController:
 
         current_frame, frame_delay = renderer.next_frame()
 
-        current_frame = [
-            tuple(int(c * brightness) for c in pixel)
-            for pixel in current_frame
-        ]
-
         return (current_frame, frame_delay)
+
 
     def display_next_frame_if_required(self):
         current_time = time.monotonic() * 1000.
@@ -201,7 +250,6 @@ class RenderController:
         current_frame, frame_delay = self.next_frame()
 
         self.pixel_matrix.display(current_frame)
-
         self.next_frame_time = current_time + frame_delay
 
 

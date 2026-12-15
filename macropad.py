@@ -1,4 +1,4 @@
-from keys import KeyWrapper, NeoKey_1x4
+from keys import KeyWrapper, NeoKey_1x4_Wrapper
 
 class Macropad:
     m5_button1 = None
@@ -25,30 +25,35 @@ class Macropad:
         self.m5_button2 = KeyWrapper("M5_KEY_2")
 
         # M5 Chain Keys Events
-        self.m5_button1.event_onKeyDown.register(self._run_macro_for_key, self.m5_button1)
-        self.m5_button2.event_onKeyDown.register(self._run_macro_for_key, self.m5_button2)
+        self.m5_button1.event_onKeyDown = (self._run_macro_for_key, self.m5_button1)
+        self.m5_button2.event_onKeyDown = (self._run_macro_for_key, self.m5_button2)
 
         # Neokey Keys
-        self.neokey_board1 = NeoKey_1x4("NEOKEY_BOARD_1", None)
-        self.neokey_board2 = NeoKey_1x4("NEOKEY_BOARD_2", None)
+        self.neokey_board1 = NeoKey_1x4_Wrapper("NEOKEY_BOARD_1", None)
+        self.neokey_board2 = NeoKey_1x4_Wrapper("NEOKEY_BOARD_2", None)
 
         # Neokey Keys Events
-        self.neokey_board1.key_a.event_onKeyDown.register(self._run_macro_for_key, self.neokey_board1.key_a)
-        self.neokey_board1.key_b.event_onKeyDown.register(self._run_macro_for_key, self.neokey_board1.key_b)
-        self.neokey_board1.key_c.event_onKeyDown.register(self._run_macro_for_key, self.neokey_board1.key_c)
-        self.neokey_board1.key_d.event_onKeyDown.register(self._run_macro_for_key, self.neokey_board1.key_d)
+        self.neokey_board1.key_a.event_onKeyDown = (self._run_macro_for_key, self.neokey_board1.key_a)
+        self.neokey_board1.key_b.event_onKeyDown = (self._run_macro_for_key, self.neokey_board1.key_b)
+        self.neokey_board1.key_c.event_onKeyDown = (self._run_macro_for_key, self.neokey_board1.key_c)
+        self.neokey_board1.key_d.event_onKeyDown = (self._run_macro_for_key, self.neokey_board1.key_d)
 
-        self.neokey_board2.key_a.event_onKeyDown.register(self._run_macro_for_key, self.neokey_board2.key_a)
-        self.neokey_board2.key_b.event_onKeyDown.register(self._run_macro_for_key, self.neokey_board2.key_b)
-        self.neokey_board2.key_c.event_onKeyDown.register(self._run_macro_for_key, self.neokey_board2.key_c)
-        self.neokey_board2.key_d.event_onKeyDown.register(self._run_macro_for_key, self.neokey_board2.key_d)
+        self.neokey_board2.key_a.event_onKeyDown = (self._run_macro_for_key, self.neokey_board2.key_a)
+        self.neokey_board2.key_b.event_onKeyDown = (self._run_macro_for_key, self.neokey_board2.key_b)
+        self.neokey_board2.key_c.event_onKeyDown = (self._run_macro_for_key, self.neokey_board2.key_c)
+        self.neokey_board2.key_d.event_onKeyDown = (self._run_macro_for_key, self.neokey_board2.key_d)
 
 
     def set_layer(self, layer):
         self.current_layer = layer
 
-
     def _run_macro_for_key(self, key_wrapper):
+        try:
+            self._run_macro_for_key_no_error_check(key_wrapper)
+        except:
+            pass
+
+    def _run_macro_for_key_no_error_check(self, key_wrapper):
         if key_wrapper.name == 'M5_KEY_1':
             self._execute_macro(self.current_layer['m5']['button1'])
             return

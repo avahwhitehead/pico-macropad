@@ -3,6 +3,8 @@ import busio
 import digitalio
 import usb_hid
 
+import time
+
 from adafruit_hid.keyboard import Keyboard
 from adafruit_hid.consumer_control import ConsumerControl
 from adafruit_hid.consumer_control_code import ConsumerControlCode
@@ -16,20 +18,12 @@ from m5_key import M5ChainKey
 
 from matrixDisplay import NeoPixelMatrix
 from macropad import Macropad
-from keys import EventRegister, KeyWrapper, NeoKey_1x4
 
 import layer_definitions
-
 
 # Turn on LED as power indication
 ONBOARD_LED_PIN = digitalio.DigitalInOut(board.GP25)
 ONBOARD_LED_PIN.switch_to_output(value=True)
-
-
-# Set up neokey bus
-# Objects are managed later to make them disconnection safe
-i2c_bus = busio.I2C(scl=board.GP7, sda=board.GP6)
-
 
 # Set Up M5 Chain Keys
 uart_chain = busio.UART(
@@ -40,7 +34,6 @@ uart_chain = busio.UART(
 m5_key1_uart = M5ChainKey(uart_chain, 1)
 m5_key2_uart = M5ChainKey(uart_chain, 2)
 
-
 # Set up matrix display
 pixelMatrix = NeoPixelMatrix(board.GP0)
 render_controller = renderers.RenderController(
@@ -49,11 +42,10 @@ render_controller = renderers.RenderController(
         renderers.Display_Rain(16, 16),
         renderers.Display_Smiley(),
         renderers.Display_Trans(),
-        # renderers.Display_Diagnostic_Blinker(),
+        renderers.Display_Diagnostic_Blinker(),
     ],
-    [ 0.01, 0.07, 0.2, 0.5, 0.75, 1 ]
+    [ 0.01, 0.07, 0.15, 0.3, 0.5, 0.7 ]
 )
-
 
 # Set up a keyboard device.
 kbd = Keyboard(usb_hid.devices)
@@ -66,8 +58,16 @@ macropad = Macropad(render_controller, kbd, layout, consumer_control)
 layers = layer_definitions.define_layers()
 macropad.set_layer(layers[0])
 
+# Set up neokeys
+i2c_bus = busio.I2C(scl=board.GP7, sda=board.GP6)
+macropad.neokey_board1.neokey = NeoKey1x4(i2c_bus, addr=0x30)
+macropad.neokey_board2.neokey = NeoKey1x4(i2c_bus, addr=0x31)
+
+# loop_run_times = []
 
 while True:
+    # loop_start_time = time.monotonic()
+
     # Update M5 Button States
     unit_button_1 = m5_key1_uart.query_state()
     macropad.m5_button1.update_state(unit_button_1)
@@ -75,31 +75,12 @@ while True:
     unit_button_2 = m5_key2_uart.query_state()
     macropad.m5_button2.update_state(unit_button_2)
 
-    try:
-        if macropad.neokey_board1.neokey is None:
-            macropad.neokey_board1.neokey = NeoKey1x4(i2c_bus, addr=0x30)
-            print(macropad.neokey_board1.name + " Reconnected")
-
-        # Update Neokey Button States
-        macropad.neokey_board1.update_states()
-    except ValueError:
-        print("Could not connect to Neokey")
-    except OSError:
-        print("Neokey Disconnected")
-        macropad.neokey_board1.neokey = None
-
-    try:
-        if macropad.neokey_board2.neokey is None:
-            macropad.neokey_board2.neokey = NeoKey1x4(i2c_bus, addr=0x31)
-            print(macropad.neokey_board2.name + " Reconnected")
-
-        # Update Neokey Button States
-        macropad.neokey_board2.update_states()
-    except ValueError:
-        print("Could not connect to Neokey")
-    except OSError:
-        print("Neokey Disconnected")
-        macropad.neokey_board2.neokey = None
+    # Update Neokey Button States
+    macropad.neokey_board1.update_states()
+    macropad.neokey_board2.update_states()
 
     # Update display rendering if and when required
     render_controller.display_next_frame_if_required()
+
+    # loop_run_times = loop_run_times[:10] + [int(1000 * (time.monotonic() - loop_start_time))]
+    # print("**Total Loop No Render**:", sum(loop_run_times) / len(loop_run_times))

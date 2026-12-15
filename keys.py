@@ -1,14 +1,4 @@
-class EventRegister:
-    def __init__(self):
-        self._funcs = []
-
-    def trigger(self):
-        for [func, args, kwargs] in self._funcs:
-            func(*args, **kwargs)
-
-    def register(self, func, *args, **kwargs):
-        self._funcs.append([func, args, kwargs])
-
+import time
 
 class KeyWrapper:
     _currentState = None
@@ -20,8 +10,8 @@ class KeyWrapper:
     def __init__(self, name):
         self.name = name
         self._currentState = False
-        self.event_onKeyDown = EventRegister()
-        self.event_onKeyUp = EventRegister()
+        self.event_onKeyDown = None
+        self.event_onKeyUp = None
 
     def update_state(self, isPressed):
         if self._currentState == isPressed:
@@ -31,15 +21,17 @@ class KeyWrapper:
 
         if isPressed:
             self.emit_serial_event()
-            self.event_onKeyDown.trigger()
+            if not self.event_onKeyDown is None:
+                self.event_onKeyDown[0](*self.event_onKeyDown[1:])
         else:
-            self.event_onKeyUp.trigger()
+            if not self.event_onKeyUp is None:
+                self.event_onKeyUp[0](*self.event_onKeyUp[1:])
 
     def emit_serial_event(self):
         print("EVENT__KEY_DOWN: " + self.name)
 
 
-class NeoKey_1x4:
+class NeoKey_1x4_Wrapper:
     key_a = None
     key_b = None
     key_c = None
@@ -62,18 +54,21 @@ class NeoKey_1x4:
         self.key_c = KeyWrapper(name + "_C")
         self.key_d = KeyWrapper(name + "_D")
 
-        self.key_a.event_onKeyDown.register(self.set_color, 0, self.key_a_color)
-        self.key_b.event_onKeyDown.register(self.set_color, 1, self.key_b_color)
-        self.key_c.event_onKeyDown.register(self.set_color, 2, self.key_c_color)
-        self.key_d.event_onKeyDown.register(self.set_color, 3, self.key_d_color)
+        self.key_a.event_onKeyDown = (self.set_color, 0, self.key_a_color)
+        self.key_b.event_onKeyDown = (self.set_color, 1, self.key_b_color)
+        self.key_c.event_onKeyDown = (self.set_color, 2, self.key_c_color)
+        self.key_d.event_onKeyDown = (self.set_color, 3, self.key_d_color)
 
-        self.key_a.event_onKeyUp.register(self.set_color, 0, 0x000000)
-        self.key_b.event_onKeyUp.register(self.set_color, 1, 0x000000)
-        self.key_c.event_onKeyUp.register(self.set_color, 2, 0x000000)
-        self.key_d.event_onKeyUp.register(self.set_color, 3, 0x000000)
+        self.key_a.event_onKeyUp = (self.set_color_off, 0)
+        self.key_b.event_onKeyUp = (self.set_color_off, 1)
+        self.key_c.event_onKeyUp = (self.set_color_off, 2)
+        self.key_d.event_onKeyUp = (self.set_color_off, 3)
 
     def set_color(self, index, color):
         self.neokey.pixels[index] = color
+
+    def set_color_off(self, index):
+        self.neokey.pixels[index] = 0x000000
 
 
     def update_states(self):
@@ -81,6 +76,9 @@ class NeoKey_1x4:
             return
 
         self.key_a.update_state(self.neokey[0])
+
         self.key_b.update_state(self.neokey[1])
+
         self.key_c.update_state(self.neokey[2])
+
         self.key_d.update_state(self.neokey[3])
