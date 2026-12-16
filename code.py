@@ -39,12 +39,12 @@ pixelMatrix = NeoPixelMatrix(board.GP0)
 render_controller = renderers.RenderController(
     pixelMatrix,
     [
-        renderers.Display_Rain(16, 16),
+        renderers.Display_Rain(),
         renderers.Display_Smiley(),
         renderers.Display_Trans(),
         renderers.Display_Diagnostic_Blinker(),
     ],
-    [ 0.01, 0.07, 0.15, 0.3, 0.5, 0.7 ]
+    [ 0.01, 0.07, 0.15, 0.3, 0.5 ]
 )
 
 # Set up a keyboard device.
@@ -60,8 +60,8 @@ macropad.set_layer(layers[0])
 
 # Set up neokeys
 i2c_bus = busio.I2C(scl=board.GP7, sda=board.GP6)
-macropad.neokey_board1.neokey = NeoKey1x4(i2c_bus, addr=0x30)
-macropad.neokey_board2.neokey = NeoKey1x4(i2c_bus, addr=0x31)
+macropad.neokey_board1.set_neokey(NeoKey1x4(i2c_bus, addr=0x30))
+macropad.neokey_board2.set_neokey(NeoKey1x4(i2c_bus, addr=0x31))
 
 # loop_run_times = []
 

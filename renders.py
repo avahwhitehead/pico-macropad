@@ -132,9 +132,9 @@ class Display_Smiley(Renderer):
 class Display_Rain(Renderer):
     rain_rows = None
 
-    def __init__(self, num_rows, num_cols):
-        self.num_rows = num_rows
-        self.num_cols = num_cols
+    def __init__(self):
+        self.num_rows = 16
+        self.num_cols = 16
 
         self.clear()
 
