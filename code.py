@@ -39,8 +39,8 @@ pixelMatrix = NeoPixelMatrix(board.GP0)
 render_controller = renderers.RenderController(
     pixelMatrix,
     [
-        renderers.Display_Rain(),
         renderers.Display_Smiley(),
+        renderers.Display_Rain(),
         renderers.Display_Trans(),
         renderers.Display_Diagnostic_Blinker(),
     ],

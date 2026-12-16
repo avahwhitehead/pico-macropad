@@ -1,17 +1,19 @@
 import time
 
 class KeyWrapper:
-    _currentState = None
     name = None
 
-    event_onKeyDown = None
-    event_onKeyUp = None
+    _currentState = None
+    _onKeyDown = None
+    _onKeyUp = None
+
 
     def __init__(self, name):
         self.name = name
         self._currentState = False
-        self.event_onKeyDown = []
-        self.event_onKeyUp = []
+        self._onKeyDown = []
+        self._onKeyUp = []
+
 
     def update_state(self, isPressed):
         if self._currentState == isPressed:
@@ -20,21 +22,19 @@ class KeyWrapper:
         self._currentState = isPressed
 
         if isPressed:
-            self.emit_serial_event()
-            for e in self.event_onKeyDown:
+            for e in self._onKeyDown:
                 e[0](*e[1:])
         else:
-            for e in self.event_onKeyUp:
+            for e in self._onKeyUp:
                 e[0](*e[1:])
 
-    def emit_serial_event(self):
-        print("EVENT__KEY_DOWN: " + self.name)
 
     def onKeyDown(self, *args):
-        self.event_onKeyDown.append(args)
+        self._onKeyDown.append(args)
+
 
     def onKeyUp(self, *args):
-        self.event_onKeyUp.append(args)
+        self._onKeyUp.append(args)
 
 
 class NeoKey_1x4_Wrapper:
@@ -75,6 +75,7 @@ class NeoKey_1x4_Wrapper:
         self.key_c.onKeyUp(self.set_colour, 2, self.key_c_idle_colour)
         self.key_d.onKeyUp(self.set_colour, 3, self.key_d_idle_colour)
 
+
     def set_neokey(self, neokey):
         self.neokey = neokey
         self.set_colour(0, self.key_a_idle_colour)
@@ -86,10 +87,6 @@ class NeoKey_1x4_Wrapper:
     def set_colour(self, index, colour):
         print('Set key', index, 'colour', hex(colour))
         self.neokey.pixels[index] = colour
-
-
-    def set_colour_off(self, index):
-        self.neokey.pixels[index] = 0x000000
 
 
     def update_states(self):

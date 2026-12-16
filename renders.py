@@ -114,7 +114,7 @@ class Display_Smiley(Renderer):
         self.closed_eyes = self.flatten(closed_matrix)
 
     def __init__(self):
-        self.build_displays()
+        self._dirty = True
 
     def next_frame(self):
         if self._dirty:
@@ -126,7 +126,7 @@ class Display_Smiley(Renderer):
             return [self.closed_eyes, 160]
 
         self.last_state = 'open'
-        return [self.open_eyes, 4000]
+        return [self.open_eyes, random.randrange(4000, 10_000)]
 
 
 class Display_Rain(Renderer):

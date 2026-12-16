@@ -50,7 +50,8 @@ class Macropad:
     def _run_macro_for_key(self, key_wrapper):
         try:
             self._run_macro_for_key_no_error_check(key_wrapper)
-        except:
+        except Exception as e:
+            print(e)
             pass
 
     def _run_macro_for_key_no_error_check(self, key_wrapper):
@@ -98,9 +99,12 @@ class Macropad:
 
 
     def _execute_macro(self, macro):
+        if macro.get('label', None):
+            print(f"Running macro: \"{macro['label']}\"")
+
         if macro['type'] == 'macropad':
             command = macro['command']
-            print('MACROPAD:', command)
+            # print('MACROPAD:', command)
             if command == 'ANIMATION_NEXT':
                 self._render_controller.next_renderer()
             elif command == 'BRIGHTNESS_UP':
@@ -108,7 +112,7 @@ class Macropad:
 
         elif macro['type'] == 'keyboard':
             text = macro['text']
-            print('KEYBOARD:', text)
+            # print('KEYBOARD:', text)
             if isinstance(text, str):
                 self._layout.write(text)
             elif isinstance(text, list):
@@ -116,6 +120,6 @@ class Macropad:
 
         elif macro['type'] == 'media':
             command = macro['command']
-            print('MEDIA:', command)
+            # print('MEDIA:', command)
             self._consumer_control.send(command)
 
