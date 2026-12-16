@@ -8,12 +8,25 @@ class Colours:
     LIT_PINK = (220, 138, 221)
     LIT_WHITE = (255, 255, 255)
 
+    YELLOW = (255, 193, 7)
+    ORANGE = (229, 173, 6)
+    RED = (183, 28, 28)
+    GREEN = (36, 100, 39)
+    BROWN = (92, 64, 51)
+
     def scale(brightness):
         Colours.OFF = (0, 0, 0)
         Colours.LIT = (53 * brightness, 132 * brightness, 228 * brightness)
         Colours.LIT_BLUE = (53 * brightness, 132 * brightness, 228 * brightness)
         Colours.LIT_PINK = (220 * brightness, 138 * brightness, 221 * brightness)
         Colours.LIT_WHITE = (255 * brightness, 255 * brightness, 255 * brightness)
+
+
+        Colours.YELLOW = (255 * brightness, 193 * brightness, 7 * brightness)
+        Colours.ORANGE = (229 * brightness, 173 * brightness, 6 * brightness)
+        Colours.RED = (183 * brightness, 28 * brightness, 28 * brightness)
+        Colours.GREEN = (36 * brightness, 100 * brightness, 39 * brightness)
+        Colours.BROWN = (92 * brightness, 64 * brightness, 51 * brightness)
 
 class Renderer():
     _dirty = False
@@ -162,6 +175,54 @@ class Display_Rain(Renderer):
 
     def clear(self):
         self.rain_rows = [ [Colours.OFF] * self.num_cols ] * self.num_rows
+
+
+class Display_Christmas_Tree(Renderer):
+    tree = None
+
+    def __init__(self):
+        self.maximum_brightness = 0.5
+        pass
+
+    def build_tree(self):
+        tree = self.flatten([
+            [' ', ' ', ' ', ' ', ' ', ' ', 'Y', ' ', ' ', 'Y', ' ', ' ', ' ', ' ', ' ', ' '],
+            [' ', ' ', ' ', ' ', ' ', ' ', ' ', 'Y', 'Y', ' ', ' ', ' ', ' ', ' ', ' ', ' '],
+            [' ', ' ', ' ', ' ', ' ', ' ', 'Y', 'G', 'G', 'Y', ' ', ' ', ' ', ' ', ' ', ' '],
+            [' ', ' ', ' ', ' ', ' ', ' ', 'O', 'O', 'O', 'G', ' ', ' ', ' ', ' ', ' ', ' '],
+            [' ', ' ', ' ', ' ', ' ', ' ', 'G', 'R', 'O', 'O', ' ', ' ', ' ', ' ', ' ', ' '],
+            [' ', ' ', ' ', ' ', ' ', 'G', 'G', 'G', 'G', 'G', 'G', ' ', ' ', ' ', ' ', ' '],
+            [' ', ' ', ' ', ' ', ' ', 'O', 'O', 'G', 'G', 'G', 'G', ' ', ' ', ' ', ' ', ' '],
+            [' ', ' ', ' ', ' ', 'G', 'R', 'O', 'O', 'O', 'R', 'G', 'G', ' ', ' ', ' ', ' '],
+            [' ', ' ', ' ', ' ', 'G', 'G', 'G', 'R', 'O', 'O', 'O', 'O', ' ', ' ', ' ', ' '],
+            [' ', ' ', ' ', 'O', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', ' ', ' ', ' '],
+            [' ', ' ', ' ', 'O', 'O', 'O', 'O', 'G', 'G', 'G', 'G', 'G', 'G', ' ', ' ', ' '],
+            [' ', ' ', 'G', 'G', 'R', 'G', 'O', 'O', 'O', 'O', 'R', 'G', 'G', 'G', ' ', ' '],
+            [' ', ' ', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'O', 'O', 'O', 'O', 'O', ' ', ' '],
+            [' ', 'G', 'G', 'G', 'G', 'G', 'G', 'R', 'G', 'G', 'G', 'G', 'R', 'G', 'G', ' '],
+            [' ', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', ' '],
+            [' ', ' ', ' ', ' ', ' ', ' ', ' ', 'B', 'B', ' ', ' ', ' ', ' ', ' ', ' ', ' '],
+        ])
+
+        for i in range(len(tree)):
+            tree[i] = {
+                ' ': Colours.OFF,
+                'Y': Colours.YELLOW,
+                'O': Colours.ORANGE,
+                'R': Colours.RED,
+                'G': Colours.GREEN,
+                'B': Colours.BROWN,
+            }[tree[i]]
+
+        self.tree = tree
+
+    def next_frame(self):
+        if self.tree is None or self._dirty:
+            self.build_tree()
+            self._dirty = False
+
+        return [self.tree, 10_000]
+
 
 
 class Display_Diagnostic_Blinker(Renderer):

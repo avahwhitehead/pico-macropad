@@ -41,6 +41,7 @@ render_controller = renderers.RenderController(
     [
         renderers.Display_Smiley(),
         renderers.Display_Rain(),
+        renderers.Display_Christmas_Tree(),
         renderers.Display_Trans(),
         renderers.Display_Diagnostic_Blinker(),
     ],
